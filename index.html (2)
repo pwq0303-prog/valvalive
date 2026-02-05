@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>これって重すぎない?バレンタインプレゼント診断</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body{
+      font-family: 'Hiragino Kaku Gothic ProN','Hiragino Sans',Meiryo,sans-serif;
+      background: linear-gradient(135deg,#fff5f7 0%,#ffe0e8 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container{
+      max-width: 600px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0,0,0,.1);
+      overflow: hidden;
+    }
+
+    .header{
+      background: linear-gradient(135deg,#ff9a9e 0%,#fecfef 100%);
+      padding: 40px 30px;
+      text-align: center;
+      color: #fff;
+    }
+
+    .header h1{
+      font-size: 24px;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .header .icon{ font-size: 50px; margin-bottom: 15px; }
+
+    .content{ padding: 30px; }
+
+    .start-screen{ text-align: center; }
+    .start-screen p{
+      color:#666;
+      line-height:1.8;
+      margin-bottom: 16px;
+    }
+
+    .features{
+      background:#f8f9fa;
+      border-radius: 10px;
+      padding: 18px;
+      margin: 24px 0;
+      text-align: left;
+    }
+    .features div{ margin: 10px 0; color:#333; }
+
+    .btn{
+      background: linear-gradient(135deg,#ff6b9d 0%,#c96dd8 100%);
+      color:#fff;
+      border:none;
+      padding: 18px 40px;
+      font-size: 18px;
+      border-radius: 50px;
+      cursor:pointer;
+      margin-top: 18px;
+      transition: transform .2s, box-shadow .2s;
+      font-weight: 700;
+      width: 100%;
+      max-width: 360px;
+    }
+    .btn:hover{
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(255,107,157,.3);
+    }
+
+    .question-screen, .result-screen{ display:none; }
+
+    .progress-text{
+      text-align:center;
+      color:#999;
+      font-size:14px;
+      margin-bottom: 10px;
+    }
+    .progress-bar{
+      background:#e0e0e0;
+      height:8px;
+      border-radius:10px;
+      margin-bottom: 26px;
+      overflow:hidden;
+    }
+    .progress-fill{
+      background: linear-gradient(90deg,#ff6b9d 0%,#c96dd8 100%);
+      height: 100%;
+      width: 10%;
+      transition: width .3s;
+      border-radius:10px;
+    }
+
+    .question{ margin-bottom: 26px; }
+    .question h2{
+      color:#333;
+      font-size:20px;
+      margin-bottom: 18px;
+      line-height: 1.6;
+    }
+
+    .options{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+    .option{
+      background:#f8f9fa;
+      border:2px solid transparent;
+      padding: 16px 18px;
+      border-radius: 12px;
+      cursor:pointer;
+      transition: all .2s;
+      text-align:left;
+      color:#333;
+      line-height: 1.5;
+    }
+    .option:hover{
+      background:#fff0f5;
+      border-color:#ff9a9e;
+    }
+    .option.selected{
+      background:#fff0f5;
+      border-color:#ff6b9d;
+    }
+
+    .next-wrap{
+      display:flex;
+      justify-content:center;
+      margin-top: 10px;
+    }
+
+    .result-header{
+      text-align:center;
+      padding: 26px 18px;
+      border-radius: 15px;
+      margin-bottom: 20px;
+    }
+
+    .result-a{ background: linear-gradient(135deg,#a8e6cf 0%,#dcedc8 100%); }
+    .result-b{ background: linear-gradient(135deg,#ffd54f 0%,#ffecb3 100%); }
+    .result-c{ background: linear-gradient(135deg,#ffb74d 0%,#ffe0b2 100%); }
+    .result-d{ background: linear-gradient(135deg,#ef5350 0%,#ffcdd2 100%); }
+    .result-e{ background: linear-gradient(135deg,#64b5f6 0%,#bbdefb 100%); }
+
+    .result-header h2{
+      font-size: 24px;
+      margin-bottom: 8px;
+      color:#333;
+    }
+    .result-header .stars{ font-size: 22px; margin-top: 8px; }
+
+    .result-content{
+      color:#333;
+      line-height: 1.85;
+      font-size: 15px;
+    }
+    .result-content h3{
+      color:#ff6b9d;
+      margin: 18px 0 10px;
+      font-size: 17px;
+    }
+    .result-content ul{
+      margin: 10px 0;
+      padding-left: 18px;
+    }
+    .result-content li{ margin: 8px 0; }
+
+    .cta-box{
+      background: linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+      color:#fff;
+      padding: 20px;
+      border-radius: 15px;
+      margin-top: 22px;
+      text-align:center;
+    }
+    .cta-box h3{ color:#fff; margin-bottom: 10px; font-size: 18px; }
+    .cta-box p{ margin: 8px 0; line-height: 1.6; }
+
+    .cta-btn{
+      background:#fff;
+      color:#667eea;
+      border:none;
+      padding: 14px 24px;
+      font-size: 16px;
+      border-radius: 50px;
+      cursor:pointer;
+      margin-top: 12px;
+      font-weight: 700;
+      transition: transform .2s;
+      width: 100%;
+      max-width: 360px;
+    }
+    .cta-btn:hover{ transform: scale(1.03); }
+
+    .restart-btn{
+      background:#e0e0e0;
+      color:#666;
+      margin-top: 12px;
+    }
+    .restart-btn:hover{ background:#d0d0d0; box-shadow:none; transform:none; }
+
+    .note{
+      font-size: 12px;
+      color: rgba(255,255,255,.9);
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 600px){
+      .header h1{ font-size: 20px; }
+      .content{ padding: 20px; }
+      .btn, .cta-btn{ max-width: 100%; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="icon">🎁</div>
+      <h1>「これって重すぎない?」<br>バレンタインプレゼント診断</h1>
+    </div>
+
+    <div class="content">
+      <!-- Start -->
+      <div id="startScreen" class="start-screen">
+        <p>彼に喜ばれるはずが…<br>「重い」って思われたらどうしよう?</p>
+        <p>そんな不安を抱えるあなたへ。</p>
+
+        <div class="features">
+          <div>✅ 重すぎないか</div>
+          <div>✅ 彼に喜ばれるか</div>
+          <div>✅ 関係を深められるか</div>
+        </div>
+
+        <p>10の質問でサクッと診断します!</p>
+        <div style="display:flex;justify-content:center;">
+          <button class="btn" type="button" onclick="startQuiz()">診断スタート</button>
+        </div>
+      </div>
+
+      <!-- Question -->
+      <div id="questionScreen" class="question-screen">
+        <div class="progress-text">Q<span id="currentQ">1</span>/10</div>
+        <div class="progress-bar">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+
+        <div class="question">
+          <h2 id="questionText"></h2>
+          <div id="optionsContainer" class="options"></div>
+        </div>
+
+        <div class="next-wrap">
+          <button class="btn" id="nextBtn" type="button" onclick="nextQuestion()" style="display:none;">次へ</button>
+        </div>
+      </div>
+
+      <!-- Result -->
+      <div id="resultScreen" class="result-screen">
+        <div id="resultHeader" class="result-header"></div>
+        <div id="resultContent" class="result-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ====== 設定：質問 ======
+    const questions = [
+      {
+        q: "彼との交際期間は?",
+        options: [
+          { text: "付き合って1ヶ月未満", score: 2 },
+          { text: "付き合って1〜3ヶ月", score: 1 },
+          { text: "付き合って3ヶ月〜1年", score: 0 },
+          { text: "付き合って1年以上", score: 0 },
+          { text: "まだ付き合ってない(片思い)", score: 3 }
+        ]
+      },
+      {
+        q: "今考えているプレゼントの予算は?",
+        options: [
+          { text: "1,000円未満", score: -1 },
+          { text: "1,000〜3,000円", score: 0 },
+          { text: "3,000〜5,000円", score: 1 },
+          { text: "5,000〜10,000円", score: 3 },
+          { text: "10,000円以上", score: 5 }
+        ]
+      },
+      {
+        q: "プレゼントと一緒に渡すものは?",
+        options: [
+          { text: "チョコだけ", score: 0 },
+          { text: "チョコ+メッセージカード", score: 0 },
+          { text: "チョコ+手紙(便箋1枚)", score: 1 },
+          { text: "チョコ+手紙(便箋2枚以上)", score: 3 },
+          { text: "チョコ+手紙+アルバムやムービー", score: 5 }
+        ]
+      },
+      {
+        q: "彼の好みをどれくらい把握してる?",
+        options: [
+          { text: "完璧に把握!好きな色・ブランド・サイズ全部知ってる", score: 2 },
+          { text: "だいたい把握してる", score: 0 },
+          { text: "なんとなく知ってる", score: 0 },
+          { text: "あまり知らない…でも頑張って選んだ!", score: 1 },
+          { text: "自分の好きなものを選んだ", score: 3 }
+        ]
+      },
+      {
+        q: "プレゼントを選んだ理由は?",
+        options: [
+          { text: "彼が前に「欲しい」と言ってたから", score: -1 },
+          { text: "彼の趣味・仕事に役立ちそうだから", score: 0 },
+          { text: "長く使えて実用的だから", score: 0 },
+          { text: "私の気持ちを伝えられるから", score: 2 },
+          { text: "見た目が素敵で私が気に入ったから", score: 2 }
+        ]
+      },
+      {
+        q: "プレゼントに込めたメッセージは?",
+        options: [
+          { text: "「いつもありがとう」的な感謝", score: 0 },
+          { text: "「これからもよろしく」的な前向きメッセージ", score: 0 },
+          { text: "「大好き」「愛してる」的な愛情表現", score: 2 },
+          { text: "二人の思い出+これからの願い(長文)", score: 3 },
+          { text: "特にメッセージは考えてない", score: -1 }
+        ]
+      },
+      {
+        q: "渡し方はどうする予定?",
+        options: [
+          { text: "さりげなく手渡し", score: 0 },
+          { text: "デート中にタイミング見て渡す", score: 0 },
+          { text: "特別な演出を準備(レストラン予約など)", score: 2 },
+          { text: "サプライズを計画中!", score: 3 },
+          { text: "まだ決めてない…", score: 0 }
+        ]
+      },
+      {
+        q: "渡した後の期待は?",
+        options: [
+          { text: "喜んでくれたらそれでいい", score: 0 },
+          { text: "「ありがとう」って言ってもらえれば十分", score: 0 },
+          { text: "二人の関係が少し深まればいいな", score: 1 },
+          { text: "告白や関係進展のきっかけにしたい", score: 2 },
+          { text: "彼から同じくらいのお返しが欲しい", score: 3 }
+        ]
+      },
+      {
+        q: "最近の彼とのLINEペースは?",
+        options: [
+          { text: "お互い無理なく、自然なペース", score: 0 },
+          { text: "私が少し合わせてる(返信を待つのがしんどい)", score: 2 },
+          { text: "既読・未読が気になって見張っちゃう", score: 3 },
+          { text: "気分で追いLINEしがち", score: 4 },
+          { text: "最近ちょっと距離を感じる", score: 2 }
+        ]
+      },
+      {
+        q: "今回のプレゼントで一番叶えたいことは?",
+        options: [
+          { text: "気持ちよくイベントを楽しむ(負担ゼロ)", score: 0 },
+          { text: "『センスいい』って思われたい", score: 1 },
+          { text: "もっと大事にされたい/優先されたい", score: 2 },
+          { text: "不安を消したい(安心の材料が欲しい)", score: 3 },
+          { text: "関係を一気に進めたい(重めの覚悟もある)", score: 5 }
+        ]
+      }
+    ];
+
+    // ====== 変数 ======
+    let currentIndex = 0;
+    let selectedScore = null;
+    let totalScore = 0;
+
+    // ====== DOM ======
+    const startScreen = document.getElementById("startScreen");
+    const questionScreen = document.getElementById("questionScreen");
+    const resultScreen = document.getElementById("resultScreen");
+
+    const currentQEl = document.getElementById("currentQ");
+    const progressFill = document.getElementById("progressFill");
+    const questionText = document.getElementById("questionText");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const nextBtn = document.getElementById("nextBtn");
+
+    const resultHeader = document.getElementById("resultHeader");
+    const resultContent = document.getElementById("resultContent");
+
+    // ====== 起動 ======
+    function startQuiz(){
+      currentIndex = 0;
+      selectedScore = null;
+      totalScore = 0;
+
+      startScreen.style.display = "none";
+      resultScreen.style.display = "none";
+      questionScreen.style.display = "block";
+
+      renderQuestion();
+    }
+
+    function renderQuestion(){
+      const q = questions[currentIndex];
+
+      // progress
+      currentQEl.textContent = String(currentIndex + 1);
+      const pct = Math.round(((currentIndex + 1) / questions.length) * 100);
+      progressFill.style.width = pct + "%";
+
+      // question
+      questionText.textContent = q.q;
+
+      // options
+      optionsContainer.innerHTML = "";
+      selectedScore = null;
+      nextBtn.style.display = "none";
+
+      q.options.forEach((opt) => {
+        const div = document.createElement("div");
+        div.className = "option";
+        div.textContent = opt.text;
+        div.addEventListener("click", () => {
+          // unselect all
+          [...optionsContainer.children].forEach(el => el.classList.remove("selected"));
+          div.classList.add("selected");
+          selectedScore = opt.score;
+          nextBtn.style.display = "inline-block";
+        });
+        optionsContainer.appendChild(div);
+      });
+    }
+
+    function nextQuestion(){
+      if (selectedScore === null) return;
+
+      totalScore += selectedScore;
+
+      if (currentIndex < questions.length - 1){
+        currentIndex += 1;
+        renderQuestion();
+        return;
+      }
+
+      showResult(totalScore);
+    }
+
+    function showResult(score){
+      questionScreen.style.display = "none";
+      resultScreen.style.display = "block";
+
+      const r = getResultByScore(score);
+
+      resultHeader.className = "result-header " + r.className;
+      resultHeader.innerHTML = `
+        <h2>${r.title}</h2>
+        <div>${r.subtitle}</div>
+        <div class="stars">${r.stars}</div>
+      `;
+
+      // CTA: ここをあなたのLINE誘導に差し替え
+      const ctaUrl = "https://example.com"; // ←あなたのLINE追加リンク/LP URLに差し替え
+      const ctaText = "LINEで「重い不安」攻略を受け取る"; // ボタン文言
+
+      resultContent.innerHTML = `
+        <p>${r.lead}</p>
+
+        <h3>✅ あなたの強み</h3>
+        <ul>
+          ${r.strengths.map(s => `<li>${s}</li>`).join("")}
+        </ul>
+
+        <h3>⚠️ ここだけ注意</h3>
+        <ul>
+          ${r.cautions.map(s => `<li>${s}</li>`).join("")}
+        </ul>
+
+        <h3>🎁 “ちょうどいい”渡し方（即効3つ）</h3>
+        <ul>
+          ${r.tips.map(s => `<li>${s}</li>`).join("")}
+        </ul>
+
+        <div class="cta-box">
+          <h3>${r.ctaTitle}</h3>
+          <p>${r.ctaBody}</p>
+          <button class="cta-btn" type="button" onclick="window.location.href='${ctaUrl}'">${ctaText}</button>
+          <div class="note">※URLはあなたのLINE追加リンク/配布LPに差し替えてください</div>
+        </div>
+
+        <div style="display:flex;justify-content:center;">
+          <button class="btn restart-btn" type="button" onclick="restart()">もう一度診断する</button>
+        </div>
+      `;
+    }
+
+    function restart(){
+      resultScreen.style.display = "none";
+      questionScreen.style.display = "none";
+      startScreen.style.display = "block";
+    }
+
+    function getResultByScore(score){
+      // スコア帯：低いほど「軽くて良い」、高いほど「重く見えやすい」
+      // ※必要なら閾値は調整してOK
+      if (score <= 2){
+        return {
+          className: "result-a",
+          title: "A：軽やか最強（重さゼロ）",
+          subtitle: "そのままで好印象になりやすいタイプ",
+          stars: "★★★★★",
+          lead: "あなたの選び方は“相手が受け取りやすい”バランス感が強い。気負わず渡すほど、彼のリアクションも自然に良くなります。",
+          strengths: [
+            "負担感が出にくく、彼が素直に喜べる",
+            "お返し目的に見えにくいので関係が安定しやすい",
+            "“イベントを一緒に楽しむ人”として見られる"
+          ],
+          cautions: [
+            "軽すぎて“印象に残らない”可能性だけ注意",
+            "メッセージは短くても“具体”を1つ入れると強い"
+          ],
+          tips: [
+            "チョコ＋一言カード（1〜2行）で“余白”を作る",
+            "渡す時は『今日会えて嬉しい』の一言を添える",
+            "彼の好みが確実な“消えもの/実用品”に寄せる"
+          ],
+          ctaTitle: "このまま“追われる側”に寄せたいなら",
+          ctaBody: "重くならずに距離が縮まるLINE・言葉選びをまとめて配布中。"
+        };
+      }
+
+      if (score <= 6){
+        return {
+          className: "result-b",
+          title: "B：ちょうど良い好感度（安心ゾーン）",
+          subtitle: "喜ばれやすいラインを走れてる",
+          stars: "★★★★☆",
+          lead: "基本は良い感じ。ただ、期待値が少しだけ上がると“重い”に寄ることがあります。最後の仕上げで勝ち確にできます。",
+          strengths: [
+            "相手目線で選べている",
+            "気持ちの伝え方が過不足ない",
+            "関係を壊さずに温度を上げられる"
+          ],
+          cautions: [
+            "長文/演出を盛りすぎると一気に圧になる",
+            "『察してほしい』が増えると不安が加速する"
+          ],
+          tips: [
+            "カードは“感謝＋1つ褒め”で短くまとめる",
+            "演出するなら“場所”より“タイミング”を丁寧に",
+            "渡した後は追いLINEせず、彼の反応を待つ"
+          ],
+          ctaTitle: "Bの人ほど伸びしろが大きい",
+          ctaBody: "“重くならないのに大事にされる”テンプレを配布中。"
+        };
+      }
+
+      if (score <= 10){
+        return {
+          className: "result-c",
+          title: "C：やや重く見え注意（調整で化ける）",
+          subtitle: "気持ちは素敵。伝え方だけ整えよう",
+          stars: "★★★☆☆",
+          lead: "あなたの愛情は強み。でも“量”が先に出ると、相手は受け取る前に構えることがあります。整えるだけで、同じ気持ちが“魅力”になります。",
+          strengths: [
+            "愛情深く、相手を大切にできる",
+            "行動で示せる誠実さがある",
+            "関係を進める意欲がある"
+          ],
+          cautions: [
+            "高額＋長文＋演出が重なると“圧”になりやすい",
+            "渡した後に不安になって追うと逆効果"
+          ],
+          tips: [
+            "プレゼントは“実用 or 消えもの”に寄せて重さ軽減",
+            "手紙は便箋1枚まで（『重い』回避）",
+            "渡した後は『喜んでくれたら嬉しい』で終える"
+          ],
+          ctaTitle: "Cは“重い不安”が出やすいゾーン",
+          ctaBody: "不安→追う→冷めのループを止める手順を配布中。"
+        };
+      }
+
+      if (score <= 14){
+        return {
+          className: "result-d",
+          title: "D：重く見えやすい（今すぐ軽くできる）",
+          subtitle: "“気持ち”じゃなく“受け取りやすさ”の問題",
+          stars: "★★☆☆☆",
+          lead: "ここまでくると、あなたの優しさが“相手の負担”として見えやすい状態。悪気ゼロでも、相手の心の余裕を削ってしまうことがあります。",
+          strengths: [
+            "本気で向き合える",
+            "尽くす力がある",
+            "関係を大切にしたい気持ちが強い"
+          ],
+          cautions: [
+            "『これで愛が伝わるはず』が相手には“義務”に見えることがある",
+            "お返し期待・関係進展の圧が出ると逆走しやすい"
+          ],
+          tips: [
+            "予算を落とす or 量を減らす（重さは“総量”で決まる）",
+            "演出はやめて“さりげなく手渡し”に切り替え",
+            "メッセージは『いつもありがとう』の一文で止める"
+          ],
+          ctaTitle: "Dは“言い方・距離感”で一気に改善する",
+          ctaBody: "重くならないLINE例文と、追い癖を止めるチェック表を配布中。"
+        };
+      }
+
+      return {
+        className: "result-e",
+        title: "E：危険（“重い”に見える条件が揃いすぎ）",
+        subtitle: "今のままだと“圧”として受け取られる可能性大",
+        stars: "★☆☆☆☆",
+        lead: "ここは“愛情が強い”というより、“不安の埋め合わせ”が行動に混ざっている状態のサイン。内容を変えれば、関係は守れます。",
+        strengths: [
+          "情が深く、一途になれる",
+          "相手を喜ばせるために行動できる",
+          "関係を真剣に考えている"
+        ],
+        cautions: [
+          "高額・長文・サプライズ・期待が重なると一発で引かれやすい",
+          "渡した後に反応確認を連打すると距離が開きやすい"
+        ],
+        tips: [
+          "プレゼントを“軽量化”（チョコ＋小物程度）に変更",
+          "手紙・アルバム・ムービーは今回はやめる",
+          "渡した後は“放置”が最適解（追わない）"
+        ],
+        ctaTitle: "Eは“今すぐ整える”のが最優先",
+        ctaBody: "不安の正体→行動の止め方→彼の反応を戻す手順を配布中。"
+      };
+    }
+  </script>
+</body>
+</html>
